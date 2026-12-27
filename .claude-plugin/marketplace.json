@@ -1,0 +1,31 @@
+{
+  "name": "hypnotic-skills",
+  "owner": {
+    "name": "Hypnotic Assembly LLC",
+    "url": "https://github.com/jsearsy"
+  },
+  "plugins": [
+    {
+      "name": "hypnotic-skills",
+      "source": "./",
+      "displayName": "Hypnotic Assembly Verification Skills",
+      "version": "1.0.0",
+      "description": "Four read-only, zero-egress verification skills for AI coding agents: silent deletion detection (no-silent-drops), static agent permission auditing (agent-permission-auditor), PR/codebase walkthroughs (teach-me-anything), and low-ego falsification review (falsify-first).",
+      "author": {
+        "name": "Hypnotic Assembly LLC",
+        "url": "https://github.com/jsearsy"
+      },
+      "homepage": "https://github.com/jsearsy/hypnotic-skills#readme",
+      "repository": "https://github.com/jsearsy/hypnotic-skills",
+      "license": "MIT",
+      "keywords": [
+        "agent-skills",
+        "verification",
+        "silent-drops",
+        "permission-audit",
+        "code-review",
+        "claude-code"
+      ]
+    }
+  ]
+}
