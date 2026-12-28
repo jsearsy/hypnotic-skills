@@ -45,7 +45,7 @@ node --test skills/*/test/*.test.mjs
 | **[`agent-permission-auditor`](./skills/agent-permission-auditor/README.md)** | `1.2.1` | *"What does this agent config or PR permission diff actually allow, where are the stale auto-mode allows or verifier self-edit gaps, and what layers remain `UNKNOWN`?"* | Yes: [`perm_audit.mjs`](./skills/agent-permission-auditor/scripts/perm_audit.mjs) (Node 22+, `0` deps) |
 | **[`teach-me-anything`](./skills/teach-me-anything/README.md)** | `1.1.1` | *"Do I actually understand this PR diff, codebase, or failure before I approve or change it?"* | Optional: [`profile_ops.mjs`](./skills/teach-me-anything/scripts/profile_ops.mjs) (ephemeral by default) |
 | **[`falsify-first`](./skills/falsify-first/README.md)** | `1.0.0` | *"Is this code, PR, CLI, or README claim actually true when we try to break it with a minimal reproducible counterexample?"* | No (pure `SKILL.md` + playbook) |
-| [blind-architecture-review](./skills/blind-architecture-review/README.md) | `1.0.0` | Can independent reviewers reproduce or overturn our architectural findings? | Optional [panel.mjs](./skills/blind-architecture-review/scripts/panel.mjs) for assignments and scoring |
+| [blind-architecture-review](./skills/blind-architecture-review/README.md) | `1.0.1` | Can independent reviewers reproduce or overturn our architectural findings? | Optional [panel.mjs](./skills/blind-architecture-review/scripts/panel.mjs) for assignments and scoring |
 
 ---
 

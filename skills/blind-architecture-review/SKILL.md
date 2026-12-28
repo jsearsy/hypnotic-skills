@@ -2,7 +2,7 @@
 name: blind-architecture-review
 description: "Review a whole software architecture, prepare blind assignments for independent models, score returned evidence and reassess findings. Use for repository-wide review panels or standalone review packets. For a single diff or narrow claim use a focused review instead."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Blind architecture review

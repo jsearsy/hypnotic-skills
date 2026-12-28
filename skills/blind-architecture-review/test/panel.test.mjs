@@ -62,3 +62,9 @@ test('require common case before dispatch', t => {
 test('reject duplicate JSON keys', t => {
   assert.equal(run(t, undefined, null, s => s.replace('"id":','"id":"B","id":')).status,1);
 });
+test('do not dispatch a template snapshot', t => {
+  assert.equal(run(t, p => p.snapshot = 'template-replace-before-dispatch', 'A').status, 1);
+});
+test('reject calibration-only assignments', t => {
+  assert.equal(run(t, p => p.assignments[0].cases = ['restart'], 'A').status, 1);
+});

@@ -36,13 +36,13 @@ function main([action, file, arg, ...extra]) {
   ok(!extra.length && arg);
   const plan = load(file);
   shape(plan, ['snapshot', 'assignments']);
-  ok(slug(plan.snapshot) && Array.isArray(plan.assignments) && plan.assignments.length);
+  ok(slug(plan.snapshot) && !/^template-/i.test(plan.snapshot) && Array.isArray(plan.assignments) && plan.assignments.length);
   const slots = new Map();
   for (const entry of plan.assignments) {
     shape(entry, ['id', 'lens', 'crossCheck', 'cases']);
     const {id, lens, crossCheck, cases} = entry;
     ok(slug(id) && !slots.has(id) && line(lens) && line(crossCheck));
-    ok(Array.isArray(cases) && cases.length && cases.every(slug) && new Set(cases).size === cases.length);
+    ok(Array.isArray(cases) && cases.length >= 2 && cases.every(slug) && new Set(cases).size === cases.length);
     slots.set(id, entry);
   }
   const common = plan.assignments[0].cases.filter(c => plan.assignments.every(a => a.cases.includes(c)));
