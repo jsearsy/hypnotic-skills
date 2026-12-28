@@ -1,10 +1,10 @@
 ---
 name: agent-permission-auditor
 description: "Read-only static configuration posture auditor and PR permission-diff reviewer for AI coding agents: audits Claude settings, auto-mode stale allows, MCP configs, Cursor/IDE rules, Codex configs, AI GitHub Actions, verifier self-edit exposure, and .gitignore gaps locally with zero egress."
-version: 1.2.0
+version: 1.2.1
 ---
 
-# Agent Permission Auditor (`agent-permission-auditor` v1.2.0)
+# Agent Permission Auditor (`agent-permission-auditor` v1.2.1)
 
 Use this skill when reviewing or hardening AI coding agent configs (`.claude/settings.json`, `.mcp.json`, `.cursor/rules/*.mdc`, `.codex/config.toml`, AI `.github/workflows/*.yml`, `.harness/verify.cmd`, `.gitignore`) or reviewing PR permission diffs.
 

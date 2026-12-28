@@ -1,4 +1,4 @@
-# Agent Permission Auditor (`agent-permission-auditor` v1.2.0)
+# Agent Permission Auditor (`agent-permission-auditor` v1.2.1)
 
 Zero-dependency, zero-egress, zero-subprocess, read-only static configuration posture auditor and PR permission-diff reviewer for repositories using AI coding agents (Claude Code, MCP servers, Cursor, Windsurf, Copilot, Codex, and AI GitHub Actions workflows).
 
@@ -33,6 +33,13 @@ node skills/agent-permission-auditor/scripts/perm_audit.mjs . --include-user-hom
 - `0`: Zero findings at or above the `--fail-on` threshold (default: `high`, meaning zero `CRITICAL` and zero `HIGH` findings).
 - `1`: One or more findings at or above `--fail-on` (`critical`, `high`, or `medium`).
 - `2`: Invalid CLI flag, conflicting flags, or unreadable target/`--diff-dir` directory.
+
+## Changes in v1.2.1
+
+- **APA-105** accepts the original broad force-push deny or a more selective policy. For each of `--force` and `-f`, require the four forms with and without arguments before and after the flag. The separate working-directory and forced-refspec denies still apply. This baseline allows a distinct policy for `--force-with-lease`. Static text matching cannot establish runtime enforcement.
+- **APA-302** recognizes descriptive commit-flag lists under explicit approval headings. Instructions to bypass checks, extra commands and items outside the approval list remain reviewable. Unrecognized wording can still need human review.
+- **APA-303** checks operational context around `production` in global Cursor rules. A standalone reference to a production outcome no longer triggers the rule. Shell, deploy and credential indicators remain independent.
+- Windows tests use portable module URLs and an out-of-tree directory junction for the containment test.
 
 ## What Is New in v1.2.0
 

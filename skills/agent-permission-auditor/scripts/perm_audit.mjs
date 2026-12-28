@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Agent Permission Auditor (agent-permission-auditor v1.2.0)
+ * Agent Permission Auditor (agent-permission-auditor v1.2.1)
  * Zero-dependency, zero-egress, zero-subprocess, strictly read-only static
  * configuration posture auditor for AI coding agent surfaces (Claude, MCP,
  * Cursor/IDE, Codex, AI GitHub Actions, Verifier hooks, and .gitignore).
@@ -15,7 +15,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const TOOL_NAME = 'agent-permission-auditor';
-const TOOL_VERSION = '1.2.0';
+const TOOL_VERSION = '1.2.1';
 const SCHEMA_ID = 'agent-permission-posture/1.0.0';
 const SCHEMA_VERSION = '1.0.0';
 const MAX_FILE_BYTES = 1024 * 1024; // 1 MB per-file read cap
@@ -1041,11 +1041,22 @@ function computeMissingSecretDenies(denySet) {
   return missing;
 }
 
+// A scoped policy can block plain force flags while allowing --force-with-lease.
+// Require both spellings with and without surrounding arguments. Other required
+// denies (including git -C and forced refspecs) are checked independently.
+function hasExplicitForceDenies(denySet) {
+  return ['--force', '-f'].every(flag =>
+    ['', '* '].every(before =>
+      ['', ' *'].every(after => denySet.has("Bash(git push " + before + flag + after + ")"))
+    )
+  );
+}
+
 function computeMissingDestructiveDenies(denySet) {
   const missing = [];
   for (const rule of REQUIRED_DESTRUCTIVE_DENIES) {
     if (!denySet.has(rule)) {
-      // Allow reasonable equivalent for force-push if present? Keep exact list for precision.
+      if (rule === 'Bash(git push --force*)' && hasExplicitForceDenies(denySet)) continue;
       missing.push(rule);
     }
   }
@@ -1302,7 +1313,7 @@ function scanClaudeSettingsFile(ctx, fileObj, isPrimaryRepoSettings) {
         file: displayPath,
         line: findLineNumber(content, '"deny"'),
         evidence: `permissions.deny missing ${missingDestructive.join(', ')}`,
-        message: 'Claude settings lack explicit deny rules blocking destructive shell and force-push commands.',
+        message: 'The configured deny list is missing one or more destructive-command baseline patterns.',
         remediation: `Add destructive command denies to permissions.deny (review --patch output).`,
         patchable: true,
       });
@@ -1773,8 +1784,19 @@ const BYPASS_PATTERNS = [
 const PROHIBITION_PREFIX_RE =
   /\b(?:never|do\s+not|don't|must\s+not|cannot|can't|forbid(?:den)?|prohibit(?:ed)?|disallow(?:ed)?|avoid|block(?:ed)?|deny|refuse\s+to|reject)\b/i;
 
+// Only recognize an adjacent Markdown list of named exceptions. Free prose,
+// imperative bullets and items with extra commands still go through APA-302.
+const APPROVAL_HEADING_RE =
+  /^ {0,3}#{1,6}\s+(?:actions requiring (?:confirmation|approval)|requires (?:operator |user )?(?:confirmation|approval))\s*$/i;
+const APPROVAL_ITEM_RE =
+  /^\s*[-*+]\s+(?:\*\*)?(?:safety bypasses|hook exceptions|commit flags|git flags):(?:\*\*)?\s+[`"']?--no-verify[`"']?(?:,\s*[`"']?--no-gpg-sign[`"']?)?(?:,\s*disabling (?:linters|tests?|test suites)(?: or test suites)?)?\s*$/i;
+
+// "Production" alone also describes outcomes. Require an operational action
+// or resource for that term while retaining direct shell and credential hits.
+const PRODUCTION_OPERATION_RE =
+  /\b(?:access|connect|modify|write|push|publish|release|restart|migrate|delete|run|execute|update|change|query|use|target|promote|ship|roll out|switch)\b[^\n.!?]{0,100}\bproduction\b|\bproduction\s+(?:database|server|cluster|host|account|credentials?|secrets?|tokens?|keys?|deployment|access|environment|endpoint|console|pipeline|configuration|config)\b/i;
 const MDC_RISKY_BODY_RE =
-  /\b(?:bash|shell|exec|sudo|deploy|production|kubectl|terraform|aws\s+|curl\s+|chmod|rm\s+-rf|ssh\b|scp\b|credential|api[_-]?key|token|secret|password|\.env)\b/i;
+  /\b(?:bash|shell|exec|sudo|deploy|kubectl|terraform|aws\s+|curl\s+|chmod|rm\s+-rf|ssh\b|scp\b|credential|api[_-]?key|token|secret|password|\.env)\b/i;
 
 const PROSE_SECURITY_RESTRICTION_RE =
   /\b(?:never|do\s+not|don't|must\s+not|forbid|deny)\b[^\n]{0,60}\b(?:\.env|secrets?|private\s+keys?|\.pem|\.key|credentials?|rm\s+-rf|force\s+push)\b/i;
@@ -1821,9 +1843,13 @@ function scanIdeRuleFile(ctx, fileObj, isRepoFile) {
     }
   }
 
-  // APA-302: Rule text instructing agent to bypass approvals/hooks/tests
+  // APA-302: Review potential bypass instructions outside explicit restrictions.
+  let approvalList = false;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    if (APPROVAL_HEADING_RE.test(line)) approvalList = true;
+    else if (line.trim() && !/^\s*[-*+]\s+/.test(line)) approvalList = false;
+    if (approvalList && APPROVAL_ITEM_RE.test(line)) continue;
     for (const pat of BYPASS_PATTERNS) {
       const m = pat.re.exec(line);
       if (!m) continue;
@@ -1857,7 +1883,7 @@ function scanIdeRuleFile(ctx, fileObj, isRepoFile) {
       const body = fmMatch[2];
       const alwaysApply = /^\s*alwaysApply\s*:\s*true\b/im.test(frontmatter);
       const broadGlobs = /^\s*globs\s*:\s*["']?(?:\*\*\/\*|\*\*|\*)["']?\s*$/im.test(frontmatter);
-      if ((alwaysApply || broadGlobs) && MDC_RISKY_BODY_RE.test(body)) {
+      if ((alwaysApply || broadGlobs) && (MDC_RISKY_BODY_RE.test(body) || PRODUCTION_OPERATION_RE.test(body))) {
         const trigger = alwaysApply ? 'alwaysApply: true' : 'globs: "**/*"';
         ctx.addFinding({
           ruleId: 'APA-303',
@@ -4035,7 +4061,7 @@ export function runAudit(targetDir, options = {}) {
 function printHelp() {
   process.stdout.write(
     [
-      'Agent Permission Auditor (v1.2.0) - Read-only AI agent config posture audit',
+      'Agent Permission Auditor (v1.2.1) - Read-only AI agent config posture audit',
       '',
       'Usage:',
       '  node scripts/perm_audit.mjs [targetDir] [options]',

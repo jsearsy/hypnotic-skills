@@ -41,7 +41,7 @@ node --test skills/*/test/*.test.mjs
 | Skill | Version | What Question It Answers | Bundled Script? |
 | :--- | :---: | :--- | :--- |
 | **[`no-silent-drops`](./skills/no-silent-drops/README.md)** | `1.0.0` | *"Did my coding or data agent silently drop rows, delete exports/routes, add `test.skip`, or narrow my scope without telling me?"* | Yes: [`drop_check.mjs`](./skills/no-silent-drops/scripts/drop_check.mjs) (Node 22+, `0` deps) |
-| **[`agent-permission-auditor`](./skills/agent-permission-auditor/README.md)** | `1.2.0` | *"What does this agent config or PR permission diff actually allow, where are the stale auto-mode allows or verifier self-edit gaps, and what layers remain `UNKNOWN`?"* | Yes: [`perm_audit.mjs`](./skills/agent-permission-auditor/scripts/perm_audit.mjs) (Node 22+, `0` deps) |
+| **[`agent-permission-auditor`](./skills/agent-permission-auditor/README.md)** | `1.2.1` | *"What does this agent config or PR permission diff actually allow, where are the stale auto-mode allows or verifier self-edit gaps, and what layers remain `UNKNOWN`?"* | Yes: [`perm_audit.mjs`](./skills/agent-permission-auditor/scripts/perm_audit.mjs) (Node 22+, `0` deps) |
 | **[`teach-me-anything`](./skills/teach-me-anything/README.md)** | `1.1.1` | *"Do I actually understand this PR diff, codebase, or failure before I approve or change it?"* | Optional: [`profile_ops.mjs`](./skills/teach-me-anything/scripts/profile_ops.mjs) (ephemeral by default) |
 | **[`falsify-first`](./skills/falsify-first/README.md)** | `1.0.0` | *"Is this code, PR, CLI, or README claim actually true when we try to break it with a minimal reproducible counterexample?"* | No (pure `SKILL.md` + playbook) |
 
