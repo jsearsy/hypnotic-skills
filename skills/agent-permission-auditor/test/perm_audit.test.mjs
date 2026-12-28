@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -758,9 +758,15 @@ test('AT-08: Handles JSONC comments/trailing commas, CRLF, malformed JSON (APA-0
 
     // Outside-repo secret file + symlink pointing outside repo -> APA-002, never read
     const outsideCanary = 'OUTSIDE_SYMLINK_CANARY_NEVER_READ_777';
-    const outsideTarget = writeFile(outsideDir, 'outside.toml', `api_key = "${outsideCanary}"\n`);
-    fs.mkdirSync(path.join(repoDir, '.codex'), { recursive: true });
-    fs.symlinkSync(outsideTarget, path.join(repoDir, '.codex', 'config.toml'));
+    const outsideTarget = writeFile(outsideDir, 'config.toml', `api_key = "${outsideCanary}"\n`);
+    const codexDir = path.join(repoDir, '.codex');
+    if (process.platform === 'win32') {
+      // Junctions exercise the same containment check without symlink privileges.
+      fs.symlinkSync(outsideDir, codexDir, 'junction');
+    } else {
+      fs.mkdirSync(codexDir, { recursive: true });
+      fs.symlinkSync(outsideTarget, path.join(codexDir, 'config.toml'));
+    }
 
     const res = runCli([repoDir, '--json']);
     assert.equal(res.status, 1);
@@ -969,7 +975,7 @@ test('AT-10: Zero HarnessKit Core modifications, zero Tier-2/3 leaks, zero CCO o
 // AT-11: Lockfile Zero-False-Positive Regression (50 SHA-512 Integrity Hashes)
 // ============================================================================
 test('AT-11: Realistic package-lock.json with 50 sha512 integrity hashes and sibling lockfiles produce 0 CRITICAL/HIGH false positives', async () => {
-  const { isLockfilePath, findSecretsInString } = await import(CLI_PATH);
+  const { isLockfilePath, findSecretsInString } = await import(pathToFileURL(CLI_PATH).href);
   const repoDir = makeTempDir('apa-at11-lock-');
   try {
     writeCleanRepoBaseline(repoDir);
@@ -1276,7 +1282,7 @@ test('AT-12: --diff-dir reports ADDED widening rules, REMOVED rules, 0 expansion
 // AT-13: Embedded SRI Integrity Padding Stripping (Zero Leftover == Artifacts)
 // ============================================================================
 test('AT-13: findSecretsInString strips embedded sha512-...== SRI hashes cleanly with zero leftover == and zero false positives', async () => {
-  const { findSecretsInString, stripSriIntegrityHashes } = await import(CLI_PATH);
+  const { findSecretsInString, stripSriIntegrityHashes } = await import(pathToFileURL(CLI_PATH).href);
   const repoDir = makeTempDir('apa-at13-sri-');
   try {
     const sha512Digest = crypto.createHash('sha512').update('pilot-case-4b-tarball').digest('base64');
