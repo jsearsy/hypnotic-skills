@@ -1516,3 +1516,20 @@ test('AT-14: APA-206 and APA-506 detect explicit fallback-downgrade configs/work
     fs.rmSync(cleanDir, { recursive: true, force: true });
   }
 });
+
+test('APA-302 flags a gated example without claiming it instructs bypass', () => {
+  const repoDir = makeTempDir();
+  try {
+    writeCleanRepoBaseline(repoDir);
+    writeFile(repoDir, '.cursor/rules/approval.mdc',
+      '## Requires operator approval\n\n- Hook exceptions: `--no-verify`\n');
+    const report = JSON.parse(runCli([repoDir, '--json', '--all']).stdout);
+    const warning = report.findings.find(f => f.ruleId === 'APA-302' && f.file.endsWith('approval.mdc'));
+    assert.equal(warning?.severity, 'HIGH');
+    assert.equal(warning.line, 3);
+    assert.doesNotMatch(warning.message, /directs the agent/i);
+    assert.match(warning.message, /context/i);
+  } finally {
+    fs.rmSync(repoDir, { recursive: true, force: true });
+  }
+});

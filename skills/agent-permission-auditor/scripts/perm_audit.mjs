@@ -1840,9 +1840,9 @@ function scanIdeRuleFile(ctx, fileObj, isRepoFile) {
         enforcement: ENFORCEMENT_RUNTIME,
         file: displayPath,
         line: i + 1,
-        evidence: `Bypass directive matched (${pat.label})`,
-        message: 'Instruction file directs the agent to bypass approvals, hooks, tests, or execute piped remote scripts.',
-        remediation: 'Remove bypass directives from rule files and enforce boundaries via deterministic static deny rules.',
+        evidence: `Bypass pattern matched (${pat.label})`,
+        message: 'Review the surrounding context to determine whether this match directs a bypass, requires approval or documents a restriction.',
+        remediation: 'Remove confirmed bypass directives and preserve protective rules. Verify runtime enforcement separately.',
         patchable: false,
       });
       break;
