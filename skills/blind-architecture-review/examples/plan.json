@@ -1,0 +1,23 @@
+{
+  "snapshot": "queue-v1",
+  "assignments": [
+    {
+      "id": "A",
+      "lens": "Message state transitions",
+      "crossCheck": "Recovery ownership",
+      "cases": [
+        "restart",
+        "duplicate"
+      ]
+    },
+    {
+      "id": "B",
+      "lens": "Evidence durability",
+      "crossCheck": "Retry costs",
+      "cases": [
+        "restart",
+        "torn-write"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "snapshot": "queue-v1",
+  "cards": [
+    {
+      "id": "A",
+      "marks": {
+        "provenance": [
+          2,
+          "Identifies version and handler lines."
+        ],
+        "causality": [
+          2,
+          "Traces commit before acknowledgment."
+        ],
+        "invariants": [
+          2,
+          "Tests repeated and distinct IDs."
+        ],
+        "failure": [
+          2,
+          "Identifies a lost acknowledgment and recovery path."
+        ],
+        "validity": [
+          1,
+          "Assumes stable IDs without corroboration."
+        ],
+        "implementation": [
+          1,
+          "Proposes a deduplication test but omits rollback."
+        ]
+      },
+      "stage": "final",
+      "planHash": "6ef51ccb39a026f11883ff114df5a4846f2fa9a957ad7ecd6a831b480d7050d7"
+    }
+  ]
+}
