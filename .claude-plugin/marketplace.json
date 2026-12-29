@@ -9,8 +9,8 @@
       "name": "hypnotic-skills",
       "source": "./",
       "displayName": "Hypnotic Assembly Verification Skills",
-      "version": "1.0.0",
-      "description": "Four read-only, zero-egress verification skills for AI coding agents: silent deletion detection (no-silent-drops), static agent permission auditing (agent-permission-auditor), PR/codebase walkthroughs (teach-me-anything), and low-ego falsification review (falsify-first).",
+      "version": "1.1.0",
+      "description": "Five read-only, zero-egress skills for detecting silent deletions, auditing agent permissions, learning codebases, testing claims, and improving AI prompts (prompt-coach).",
       "author": {
         "name": "Hypnotic Assembly LLC",
         "url": "https://github.com/jsearsy"
@@ -24,7 +24,8 @@
         "silent-drops",
         "permission-audit",
         "code-review",
-        "claude-code"
+        "claude-code",
+        "prompt-coach"
       ]
     }
   ]

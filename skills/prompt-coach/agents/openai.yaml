@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prompt Coach"
+  short_description: "Rewrite, review, or practice prompts in three modes"
+  default_prompt: "Use $prompt-coach to show how my last request might be interpreted and rewrite it more directly."

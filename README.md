@@ -1,6 +1,6 @@
 # Hypnotic Assembly Verification Skills
 
-**Read-only, zero-egress Agent Skills that help agents and humans determine whether something is actually true.**
+**Read-only, zero-egress Agent Skills that help agents and humans verify claims, understand code, and write clearer prompts.**
 
 Zero hooks. Zero npm dependencies. Zero telemetry. Every skill stays under 4 KB of context (`<= 4,096` bytes) so it adds negligible prompt overhead until triggered.
 
@@ -9,7 +9,7 @@ Zero hooks. Zero npm dependencies. Zero telemetry. Every skill stays under 4 KB 
 ### Option 1: Install via `skills.sh` (Claude Code, Cursor, Codex, Antigravity, OpenCode)
 
 ```bash
-# Install all four verification skills
+# Install all five skills
 npx skills add jsearsy/hypnotic-skills
 
 # Or install a single skill
@@ -17,6 +17,7 @@ npx skills add jsearsy/hypnotic-skills --skill no-silent-drops
 npx skills add jsearsy/hypnotic-skills --skill agent-permission-auditor
 npx skills add jsearsy/hypnotic-skills --skill teach-me-anything
 npx skills add jsearsy/hypnotic-skills --skill falsify-first
+npx skills add jsearsy/hypnotic-skills --skill prompt-coach
 ```
 
 ### Option 2: Install as a Claude Code Plugin Marketplace
@@ -44,15 +45,17 @@ node --test skills/*/test/*.test.mjs
 | **[`agent-permission-auditor`](./skills/agent-permission-auditor/README.md)** | `1.2.0` | *"What does this agent config or PR permission diff actually allow, where are the stale auto-mode allows or verifier self-edit gaps, and what layers remain `UNKNOWN`?"* | Yes: [`perm_audit.mjs`](./skills/agent-permission-auditor/scripts/perm_audit.mjs) (Node 22+, `0` deps) |
 | **[`teach-me-anything`](./skills/teach-me-anything/README.md)** | `1.1.1` | *"Do I actually understand this PR diff, codebase, or failure before I approve or change it?"* | Optional: [`profile_ops.mjs`](./skills/teach-me-anything/scripts/profile_ops.mjs) (ephemeral by default) |
 | **[`falsify-first`](./skills/falsify-first/README.md)** | `1.0.0` | *"Is this code, PR, CLI, or README claim actually true when we try to break it with a minimal reproducible counterexample?"* | No (pure `SKILL.md` + playbook) |
+| **[`prompt-coach`](./skills/prompt-coach/README.md)** | `1.0.0` | *"How might an AI interpret my prompt, and how can I make it clearer?"* | No (instructions only) |
 
 ---
 
-## Why These Four Skills Exist
+## Why These Skills Exist
 
 1. **[`no-silent-drops`](./skills/no-silent-drops/SKILL.md):** Asking an LLM to check whether it quietly dropped 14 rows from a 10,000-row CSV or removed an exported function fails for the same context reasons the omission happened. `drop_check.mjs` runs exact, read-only structural accounting across `CSV`, `TSV`, `JSON`, `JSONL`, `NDJSON`, and `JS/TS/Python/Go/Rust` code, enforces strict quantitative disclosure (vague prose like *"cleaned up some rows"* stays exit `2`), prints metadata-only output by default, and includes an optional 1-line `.harness/verify.cmd` Stop-hook recipe.
 2. **[`agent-permission-auditor`](./skills/agent-permission-auditor/SKILL.md):** Static posture and cross-revision PR permission-diff reviewer across `.claude/settings.json`, `.mcp.json`, `.cursor/rules/*.mdc`, `.codex/config.toml`, AI GitHub Actions workflows, `.harness/verify.cmd`, and `.gitignore`. Pure filesystem scanning (zero subprocesses), lockfile SHA-512 immunity, stale auto-mode allow detection, fallback-downgrade checks, top-10 high-signal cap, and explicit `UNKNOWN` layers so static checks never give false runtime assurance.
 3. **[`teach-me-anything`](./skills/teach-me-anything/SKILL.md):** Ephemeral-by-default developer tutor anchored on *"Understand This Change / Codebase"*. Uses prediction-first diagnostics, minimum relevant `path:line` traces (`[Verified in Code]` vs. `[Inferred Intent]`), 3-to-5-node Mastery Maps, transfer checks on unseen edge cases, and strictly opt-in (`--confirm`) local spaced repetition.
 4. **[`falsify-first`](./skills/falsify-first/SKILL.md):** Low-ego verification playbook for code, PRs, CLIs, and READMEs. Pre-declares what would disprove a claim, requires a valid in-scope counterexample (separating broken setups as `[Unproven / Unknown]` -> `HOLD`), checks probe sensitivity before awarding `[Survived Disproof]`, and returns minimal regression examples plus narrowed claim rescues.
+5. **[`prompt-coach`](./skills/prompt-coach/README.md)** offers a direct rewrite in **Quick**, a before-and-after comparison in **Coach** (default), or guided practice in **Learn**. Try `$prompt-coach Coach: Help me study this chapter.` Add "score my prompt" for optional feedback on clarity, specificity, efficiency, and completeness.
 
 ---
 
